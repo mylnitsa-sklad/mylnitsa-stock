@@ -301,7 +301,7 @@ textarea.fld{height:84px;padding:12px 14px;resize:vertical}#fName{resize:none;ov
 .fld:focus{border-color:var(--red);outline:0}
 select.fld{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%238a8a8e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#pForm .three{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#pForm .three .mknote{white-space:nowrap;width:calc(300% + 16px);overflow:visible}#pForm .three #fTaxN{width:calc(200% + 8px)}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#pForm{overflow-x:clip;margin:0 -18px;padding:0 18px}#pForm .pickbtn{overflow:clip!important}#pForm #fPackH2{white-space:normal}#pForm .three{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#pForm .three .mknote{white-space:nowrap;width:calc(300% + 16px);overflow:visible}#pForm .three #fTaxN{width:calc(200% + 8px)}
 .fwrap{display:flex;gap:8px}.fwrap .fld{flex:1}
 .hint{font-size:13px;color:var(--mut);margin:10px 2px 0}
 .hint.ok{color:var(--ok);font-weight:600}
@@ -654,14 +654,33 @@ unsubs.push(onSnapshot(collection(db, "Users"), (s) => { S.staff = s.docs.map((d
 }
 /* ---------- экран оңға-солға жылжымайды, үлкеймейді ---------- */
 ["gesturestart", "gesturechange"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
-document.addEventListener("touchmove", (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+const SIDE_ROWS = ".chips,.cgrid,.ccar,.hits.hscr,.mini,.ctabs,.sp,.subrow,.sseg,.imp"; // тек осы қатарлар саусақпен оңға-солға жүреді
+{ let x0 = 0, y0 = 0, side = null;
+document.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; side = e.target.closest?.(SIDE_ROWS) ? false : null; }, { passive: true, capture: true });
+document.addEventListener("touchmove", (e) => {
+if (e.touches.length > 1) { if (e.cancelable) e.preventDefault(); return; }
+if (side === null) { const dx = Math.abs(e.touches[0].clientX - x0), dy = Math.abs(e.touches[0].clientY - y0); if (dx || dy) side = dx > dy; }
+if (side && e.cancelable) e.preventDefault();
+}, { passive: false, capture: true }); }
 document.addEventListener("scroll", (e) => { const el = e.target === document ? document.scrollingElement : e.target; if (el?.scrollLeft && (el === document.scrollingElement || el.matches("body,#app,#main,.screen,.panel"))) el.scrollLeft = 0; }, true);
+/* ---------- жаңа нұсқа шықса, өзі ашылады (бос тұрғанда ғана) ---------- */
+let codeAt = null;
+const codeTime = async (o) => { try { const x = await fetch(location.pathname, o); return x.ok ? x.headers.get("last-modified") : null; } catch { return null; } };
+codeTime({ cache: "force-cache" }).then((t) => (codeAt = t));
+async function newCode() {
+const t = await codeTime({ method: "HEAD", cache: "no-store" });
+const busy = S.cart.length || S.saleId || ["sheet", "pin", "overlay", "picker"].some((i) => $(i)?.innerHTML) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+if (!t || !codeAt || t === codeAt || busy || sessionStorage.getItem("codeAt") === t) return false;
+sessionStorage.setItem("codeAt", t); location.reload(); return true;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) newCode(); });
 /* ---------- төмен тартып жаңарту ---------- */
 let ptrBusy = false;
 async function doRefresh() {
 if (ptrBusy || !S.user || !S.role) return; ptrBusy = true;
 const el = $("ptr"); el.classList.add("spin"); el.style.transform = "translate(-50%,70px)";
 try {
+if (await newCode()) return;
 unsubs.forEach((u) => u()); unsubs = []; subscribe();
 try { const r = await navigator.serviceWorker?.getRegistration(); r?.update(); } catch {}
 await new Promise((r) => setTimeout(r, 800));
