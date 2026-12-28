@@ -298,7 +298,7 @@ textarea.fld{height:84px;padding:12px 14px;resize:vertical}
 .fld:focus{border-color:var(--red);outline:0}
 select.fld{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%238a8a8e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#pForm .three{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#pForm .three .mknote{white-space:nowrap;width:calc(300% + 16px);overflow:visible}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#pForm .three{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#pForm .three .mknote{white-space:nowrap;width:calc(300% + 16px);overflow:visible}#pForm .three #fTaxN{width:calc(200% + 8px)}
 .fwrap{display:flex;gap:8px}.fwrap .fld{flex:1}
 .hint{font-size:13px;color:var(--mut);margin:10px 2px 0}
 .hint.ok{color:var(--ok);font-weight:600}
@@ -335,7 +335,7 @@ select.fld{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .panel:has(#bRows),.panel:has(#pForm){max-height:80%}#pForm .two .pickbtn{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
 .brow:not(.saved){grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-areas:"nm nm nm nm nm nm" "ct ct ct sb sb sb" "bb bb bp bp bq bq" "sk sk sk sk sk sk"!important;gap:6px!important;padding:7px!important;margin-bottom:8px!important;align-items:end}.brow .bn{margin:0 26px 0 46px!important;width:auto!important;min-width:0}.brow .pickbtn{margin:0!important;display:block!important;line-height:37px;font-size:14px!important;padding-right:10px!important}.brow .bl{align-self:start}.brow .bph{position:absolute!important;left:7px;top:7px;width:40px!important;height:40px!important;min-height:0!important;border-radius:11px!important}.brow .bph svg{width:18px;height:18px}.brow .bx{position:absolute;right:6px;top:7px;height:40px!important;width:22px}.brow .fld{height:40px!important}.brow .bct{display:contents!important}.brow .bct .pickbtn{grid-area:ct;height:40px!important;min-width:0}.brow .bsc .pickbtn{height:40px!important}.brow .bsku{grid-area:sk;margin:-2px 0 0 4px;font-size:11.5px}.brow .bsku:empty{display:none}.brow .bl small{margin-bottom:2px!important}
 .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.38);animation:fade .2s}
-.panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 30px);max-height:92%;overflow-y:auto;animation:up .3s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+.panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 30px);max-height:92%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;animation:up .3s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
 .panel h2{margin:4px 0 4px;font-size:23px;letter-spacing:-.4px}
 .panel .sub{color:var(--mut);font-size:14px;margin:0 0 6px}
 .grab{width:40px;height:5px;border-radius:3px;background:#d8d8dc;margin:0 auto 14px}
@@ -1635,7 +1635,7 @@ ${S.cats.map((c) => `<div class="row"><div class="th" style="width:44px;height:4
 <button class="ibtn" data-catedit="${c.id}">${ic("edit", 18)}</button></div>`).join("") || `<div class="empty">Әзірге категория жоқ</div>`}
 <div class="card" id="catForm"><b id="cfT">Жаңа категория</b>
 <label class="f">Атауы</label><input class="fld" id="cName">
-<label class="f">Сурет</label><input type="file" accept="image/*" id="cImg">
+<label class="f">Сурет</label><input type="file" accept="image/*" id="cImg" style="max-width:100%">
 <div class="err" id="cErr"></div>
 <div class="btns"><button type="button" class="btn sec" id="cDel" style="display:none">Өшіру</button><button type="button" class="btn" id="cSave">Сақтау</button></div></div>`);
 let editing = null, img;
